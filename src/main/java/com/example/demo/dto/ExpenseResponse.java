@@ -15,7 +15,6 @@ public record ExpenseResponse(
     String employeeEmail,
     LocalDateTime createdAt
 ) {
-    // A clean mapping helper to convert from Database Entity -> Response DTO
     public static ExpenseResponse fromEntity(Expense expense) {
         return new ExpenseResponse(
             expense.getId(),

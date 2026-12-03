@@ -27,7 +27,6 @@ public class Expense {
     @Column(length = 1000)
     private String description;
 
-    // Use BigDecimal for money, never float or double!
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
