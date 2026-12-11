@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.dto.UpdateExpenseStatusRequest;
 
 import java.util.List;
 
@@ -34,5 +35,13 @@ public class ExpenseController {
     public ResponseEntity<List<ExpenseResponse>> getAllExpenses() {
         List<ExpenseResponse> expenses = expenseService.getAllExpenses();
         return ResponseEntity.ok(expenses);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ExpenseResponse> updateExpenseStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateExpenseStatusRequest request) {
+        ExpenseResponse updated = expenseService.updateExpenseStatus(id, request.status());
+        return ResponseEntity.ok(updated);
     }
 }

@@ -9,6 +9,7 @@ import com.example.demo.repository.ExpenseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.demo.exception.InvalidStateTransitionException;
 
 import java.util.List;
 
@@ -44,5 +45,37 @@ public class ExpenseService {
         return expenseRepository.findAll().stream()
                 .map(ExpenseResponse::fromEntity)
                 .toList();
+    }
+
+    @Transactional
+    public ExpenseResponse updateExpenseStatus(Long id, ExpenseStatus targetStatus) {
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found with id: " + id));
+
+        if (!expense.getStatus().canTransitionTo(targetStatus)) {
+            throw new InvalidStateTransitionException(
+                String.format("Cannot transition expense from %s to %s", expense.getStatus(), targetStatus)
+            );
+        }
+
+        expense.setStatus(targetStatus);
+        Expense updated = expenseRepository.save(expense);
+        return ExpenseResponse.fromEntity(updated);
+    }
+    
+    @Transactional
+    public ExpenseResponse updateExpenseStatus(Long id, ExpenseStatus targetStatus) {
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found with id: " + id));
+
+        if (!expense.getStatus().canTransitionTo(targetStatus)) {
+            throw new InvalidStateTransitionException(
+                String.format("Cannot transition expense from %s to %s", expense.getStatus(), targetStatus)
+            );
+        }
+
+        expense.setStatus(targetStatus);
+        Expense updated = expenseRepository.save(expense);
+        return ExpenseResponse.fromEntity(updated);
     }
 }
