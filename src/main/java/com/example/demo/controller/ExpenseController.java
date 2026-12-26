@@ -1,14 +1,15 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.AuditLogResponse;
 import com.example.demo.dto.CreateExpenseRequest;
 import com.example.demo.dto.ExpenseResponse;
+import com.example.demo.dto.UpdateExpenseStatusRequest;
 import com.example.demo.service.ExpenseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.example.demo.dto.UpdateExpenseStatusRequest;
 
 import java.util.List;
 
@@ -41,7 +42,13 @@ public class ExpenseController {
     public ResponseEntity<ExpenseResponse> updateExpenseStatus(
             @PathVariable Long id,
             @Valid @RequestBody UpdateExpenseStatusRequest request) {
-        ExpenseResponse updated = expenseService.updateExpenseStatus(id, request.status());
+        ExpenseResponse updated = expenseService.updateExpenseStatus(id, request);
         return ResponseEntity.ok(updated);
+    }
+
+    @GetMapping("/{id}/audit")
+    public ResponseEntity<List<AuditLogResponse>> getAuditLogs(@PathVariable Long id) {
+        List<AuditLogResponse> logs = expenseService.getAuditLogsForExpense(id);
+        return ResponseEntity.ok(logs);
     }
 }
